@@ -90,8 +90,39 @@ enum HTMLRenderer {
                     if (window.hljs) {
                         try { hljs.highlightElement(el); } catch (e) {}
                     }
+                    // Split highlighted HTML on newlines while preserving span
+                    // boundaries — multi-line spans (e.g. JSX wrapped as
+                    // language-xml inside language-typescript) would otherwise
+                    // break into invalid HTML and the browser's auto-recovery
+                    // misaligns the line-number table layout.
                     var html = el.innerHTML;
-                    var lines = html.split('\\n');
+                    var stack = [];
+                    var lines = [''];
+                    var i = 0;
+                    while (i < html.length) {
+                        var ch = html.charAt(i);
+                        if (ch === '<') {
+                            var end = html.indexOf('>', i);
+                            if (end < 0) { lines[lines.length - 1] += html.substring(i); break; }
+                            var tag = html.substring(i, end + 1);
+                            lines[lines.length - 1] += tag;
+                            if (tag.charAt(1) === '/') {
+                                stack.pop();
+                            } else if (tag.charAt(tag.length - 2) !== '/') {
+                                stack.push(tag);
+                            }
+                            i = end + 1;
+                        } else if (ch === '\\n') {
+                            for (var j = stack.length - 1; j >= 0; j--) {
+                                lines[lines.length - 1] += '</span>';
+                            }
+                            lines.push(stack.join(''));
+                            i++;
+                        } else {
+                            lines[lines.length - 1] += ch;
+                            i++;
+                        }
+                    }
                     var wrapped = lines.map(function(l) {
                         return '<span class="line"><span class="content">' + (l || ' ') + '</span></span>';
                     }).join('');
