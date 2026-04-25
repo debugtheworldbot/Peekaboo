@@ -104,8 +104,8 @@ class PreviewViewController: NSViewController, QLPreviewingController {
 
     // MARK: - 事件监听（核心）
 
-    /// Quick Look 宿主进程不会把 Cmd+F 通过 responder chain 转发到 extension。
-    /// 用 NSEvent 本地监听器在事件分发前拦截，是唯一可靠方式。
+    /// 兜底：极少数宿主配置下，事件可能在 QuickLookUIService 进程内派发；
+    /// 主要拦截路径是 ContainerView.performKeyEquivalent(with:)。
     private func installEventMonitor() {
         guard eventMonitor == nil else { return }
         eventMonitor = NSEvent.addLocalMonitorForEvents(matching: [.keyDown]) { [weak self] event in
@@ -223,6 +223,17 @@ private final class ContainerView: NSView {
     override func keyDown(with event: NSEvent) {
         if onKeyDown?(event) == true { return }
         super.keyDown(with: event)
+    }
+
+    // 关键：QL 面板由 Finder 持有，Cmd+F 会先被 Finder 主菜单的 File→Find 通过
+    // performKeyEquivalent: 拦截，根本到不了 keyDown 或 NSEvent local monitor。
+    // NSWindow 在调用主菜单的 performKeyEquivalent: 之前会先沿内容视图树调用
+    // 子视图的 performKeyEquivalent:，并且这个调用会通过远程视图桥跨进程派发到
+    // 扩展，所以这里是唯一能在菜单之前抢到 Cmd+F 的入口。
+    override func performKeyEquivalent(with event: NSEvent) -> Bool {
+        if super.performKeyEquivalent(with: event) { return true }
+        guard event.modifierFlags.contains(.command) else { return false }
+        return onKeyDown?(event) ?? false
     }
 }
 

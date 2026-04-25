@@ -44,11 +44,13 @@ There are no unit tests in this project.
 
 ## Architecture — what's non-obvious
 
-### Cmd+F is intercepted, not received via responder chain
+### Cmd+F has to beat Finder's main menu, not just the responder chain
 
-The Quick Look host process (`QuickLookUIService`) does **not** forward menu/keyboard events to extensions through the responder chain. Overriding `keyDown` or `performFindPanelAction(_:)` will silently fail. `PreviewViewController` instead uses `NSEvent.addLocalMonitorForEvents(matching: [.keyDown])` installed in `viewDidAppear` and removed in `viewWillDisappear`. The monitor filters on `event.window === self.view.window` so it doesn't swallow keystrokes meant for other windows. Returning `nil` from the monitor consumes the event; returning `event` lets it propagate.
+The Quick Look panel is owned by the calling app (Finder), not by the extension. Finder's main menu has File → Find with `Cmd+F`, and `NSApp.sendEvent:` checks key equivalents *before* dispatching `keyDown` — so Finder's menu swallows `Cmd+F` before any of: extension `keyDown`, `performFindPanelAction(_:)`, or an `NSEvent.addLocalMonitorForEvents` installed in QuickLookUIService (the local monitor only sees events in its own process, and the `Cmd+F` event lives in Finder).
 
-Any new shortcut belongs in `handleKey(_:)` in `PreviewViewController.swift`. Currently handled: `Cmd+F` (open search), `Cmd+G` / `Cmd+Shift+G` (next/prev), `Esc` (close — only consumed when search bar is visible, so Esc still dismisses the Quick Look panel otherwise).
+The one hook that runs *before* the main menu is `NSWindow.performKeyEquivalent(with:)`, which walks the content view tree and is forwarded across the remote-view bridge into the extension. `ContainerView.performKeyEquivalent(with:)` in `PreviewViewController.swift` is therefore the primary interception point — it routes command-modified keys to `handleKey(_:)` and returns `true` to consume them. The `keyDown` override and the `NSEvent` local monitor remain as fallbacks for non-equivalent keys (e.g. `Esc`) and for hosting configurations that dispatch in-process.
+
+Any new shortcut belongs in `handleKey(_:)`. Currently handled: `Cmd+F` (open search), `Cmd+G` / `Cmd+Shift+G` (next/prev), `Esc` (close — only consumed when search bar is visible, so `Esc` still dismisses the Quick Look panel otherwise). Command-modified shortcuts must go through `performKeyEquivalent`; non-modifier keys like `Esc` can only be caught via `keyDown`.
 
 ### Search is implemented in JavaScript, not WKFindConfiguration
 
