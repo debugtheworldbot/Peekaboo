@@ -91,8 +91,7 @@ targets:
         - CodePreviewExtensionTests
     sources:
       - path: CodePreviewExtensionTests
-    dependencies:
-      - target: CodePreviewExtension
+      - path: CodePreviewExtension/PreviewKeyboardShortcut.swift
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.codequicklook.CodeQuickLook.CodePreviewExtensionTests

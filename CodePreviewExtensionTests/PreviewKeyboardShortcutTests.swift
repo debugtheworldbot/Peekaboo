@@ -1,5 +1,4 @@
 import XCTest
-@testable import CodePreviewExtension
 
 final class PreviewKeyboardShortcutTests: XCTestCase {
     func testCommandFIsRecognizedByPhysicalKeyWhenCharactersAreUnavailable() {
@@ -26,6 +25,16 @@ final class PreviewKeyboardShortcutTests: XCTestCase {
 
         XCTAssertEqual(next.action, .findNext)
         XCTAssertEqual(previous.action, .findPrevious)
+    }
+
+    func testPhysicalKeyFallbackDoesNotOverrideAvailableCharacter() {
+        let shortcut = PreviewKeyboardShortcut(
+            keyCode: PreviewKeyboardShortcut.KeyCode.f,
+            charactersIgnoringModifiers: "u",
+            modifierFlags: [.command]
+        )
+
+        XCTAssertNil(shortcut.action)
     }
 
     func testEscapeOnlyMapsWhenSearchIsVisible() {

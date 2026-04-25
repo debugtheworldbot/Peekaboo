@@ -248,6 +248,39 @@ enum HTMLRenderer {
                         postResult();
                     };
                 })();
+
+                // ============ 键盘快捷键 ============
+                // QL 扩展无法收到 Cmd+F：宿主进程 Finder 的 File→Find 菜单会先吞掉它，
+                // 跨进程视图桥也不转发 performKeyEquivalent:。但 WebView 内部的 DOM
+                // keydown 一旦 WebView 是 firstResponder 就会正常派发，所以我们用
+                // `/` 作为打开搜索的快捷键（vim/GitHub 风格），并把 Cmd+F 也绑上以
+                // 防 Apple 哪天修复桥的转发；事件最终通过 webkit.messageHandlers
+                // 回到 Swift 显示原生 SearchBar。
+                (function() {
+                    function isTypingTarget(t) {
+                        if (!t) return false;
+                        var tag = t.tagName;
+                        return tag === 'INPUT' || tag === 'TEXTAREA' || t.isContentEditable;
+                    }
+                    function postAction(name) {
+                        if (window.webkit && webkit.messageHandlers && webkit.messageHandlers.cqlAction) {
+                            webkit.messageHandlers.cqlAction.postMessage(name);
+                        }
+                    }
+                    document.addEventListener('keydown', function(e) {
+                        if (e.key === '/' && !e.metaKey && !e.ctrlKey && !e.altKey) {
+                            if (isTypingTarget(e.target)) return;
+                            e.preventDefault();
+                            postAction('showSearch');
+                            return;
+                        }
+                        if (e.key === 'f' && e.metaKey && !e.ctrlKey && !e.altKey && !e.shiftKey) {
+                            e.preventDefault();
+                            postAction('showSearch');
+                            return;
+                        }
+                    }, true);
+                })();
             </script>
         </body>
         </html>

@@ -20,12 +20,18 @@ class PreviewViewController: NSViewController, QLPreviewingController {
         let config = WKWebViewConfiguration()
         config.preferences.javaScriptEnabled = true
         let userContent = WKUserContentController()
-        userContent.add(ScriptHandler(owner: self), name: "searchResult")
+        let scriptHandler = ScriptHandler(owner: self)
+        userContent.add(scriptHandler, name: "searchResult")
+        userContent.add(scriptHandler, name: "cqlAction")
         config.userContentController = userContent
 
-        webView = WKWebView(frame: container.bounds, configuration: config)
+        let webView = ShortcutHandlingWebView(frame: container.bounds, configuration: config)
         webView.autoresizingMask = [.width, .height]
         webView.setValue(false, forKey: "drawsBackground")
+        webView.onKeyDown = { [weak self] event in
+            self?.handleKey(event) ?? false
+        }
+        self.webView = webView
         container.addSubview(webView)
 
         // SearchBar
@@ -60,6 +66,13 @@ class PreviewViewController: NSViewController, QLPreviewingController {
     override func viewDidAppear() {
         super.viewDidAppear()
         installEventMonitor()
+        // 让 WebView 拿到 first responder：QL 主菜单（Finder）会吞掉 Cmd+F，
+        // 所以我们走 WebView 内的 DOM keydown 来接 `/` 触发搜索；DOM 要收到
+        // 键盘事件，WebView 就必须先是 firstResponder，否则用户得先点一下预览。
+        DispatchQueue.main.async { [weak self] in
+            guard let self = self, let window = self.view.window else { return }
+            window.makeFirstResponder(self.webView)
+        }
     }
 
     override func viewWillDisappear() {
@@ -129,33 +142,34 @@ class PreviewViewController: NSViewController, QLPreviewingController {
     /// 返回 true 表示事件已被消费
     @discardableResult
     private func handleKey(_ event: NSEvent) -> Bool {
-        let cmd = event.modifierFlags.contains(.command)
-        let shift = event.modifierFlags.contains(.shift)
-        let chars = event.charactersIgnoringModifiers?.lowercased() ?? ""
-
-        // Cmd+F → 显示搜索栏
-        if cmd && chars == "f" {
+        switch PreviewKeyboardShortcut(event: event).action(searchIsVisible: !searchBar.isHidden) {
+        case .showFind:
             showSearchBar()
             return true
-        }
 
-        // Cmd+G / Cmd+Shift+G → 下一项 / 上一项
-        if cmd && chars == "g" {
-            if !searchBar.isHidden {
-                searchBar.triggerSearch(forward: !shift)
-            } else {
+        case .findNext:
+            if searchBar.isHidden {
                 showSearchBar()
+            } else {
+                searchBar.triggerSearch(forward: true)
             }
             return true
-        }
 
-        // Esc → 关闭搜索栏（仅当搜索栏可见时拦截）
-        if event.keyCode == 53 && !searchBar.isHidden {
+        case .findPrevious:
+            if searchBar.isHidden {
+                showSearchBar()
+            } else {
+                searchBar.triggerSearch(forward: false)
+            }
+            return true
+
+        case .closeFind:
             hideSearchBar()
             return true
-        }
 
-        return false
+        case nil:
+            return false
+        }
     }
 
     // MARK: - Search
@@ -211,6 +225,17 @@ class PreviewViewController: NSViewController, QLPreviewingController {
     fileprivate func didReceiveSearchResult(total: Int, current: Int) {
         searchBar.setStatus(matchCount: total, currentIndex: current)
     }
+
+    fileprivate func didReceiveAction(_ action: String) {
+        switch action {
+        case "showSearch":
+            showSearchBar()
+        case "hideSearch":
+            hideSearchBar()
+        default:
+            break
+        }
+    }
 }
 
 // MARK: - Container View（让 view 能成为 first responder + 转发按键）
@@ -231,9 +256,22 @@ private final class ContainerView: NSView {
     // 子视图的 performKeyEquivalent:，并且这个调用会通过远程视图桥跨进程派发到
     // 扩展，所以这里是唯一能在菜单之前抢到 Cmd+F 的入口。
     override func performKeyEquivalent(with event: NSEvent) -> Bool {
-        if super.performKeyEquivalent(with: event) { return true }
-        guard event.modifierFlags.contains(.command) else { return false }
-        return onKeyDown?(event) ?? false
+        if onKeyDown?(event) == true { return true }
+        return super.performKeyEquivalent(with: event)
+    }
+}
+
+private final class ShortcutHandlingWebView: WKWebView {
+    var onKeyDown: ((NSEvent) -> Bool)?
+
+    override func keyDown(with event: NSEvent) {
+        if onKeyDown?(event) == true { return }
+        super.keyDown(with: event)
+    }
+
+    override func performKeyEquivalent(with event: NSEvent) -> Bool {
+        if onKeyDown?(event) == true { return true }
+        return super.performKeyEquivalent(with: event)
     }
 }
 
@@ -245,10 +283,17 @@ private final class ScriptHandler: NSObject, WKScriptMessageHandler {
 
     func userContentController(_ userContentController: WKUserContentController,
                                didReceive message: WKScriptMessage) {
-        guard message.name == "searchResult",
-              let body = message.body as? [String: Any],
-              let total = body["total"] as? Int,
-              let current = body["current"] as? Int else { return }
-        owner?.didReceiveSearchResult(total: total, current: current)
+        switch message.name {
+        case "searchResult":
+            guard let body = message.body as? [String: Any],
+                  let total = body["total"] as? Int,
+                  let current = body["current"] as? Int else { return }
+            owner?.didReceiveSearchResult(total: total, current: current)
+        case "cqlAction":
+            guard let action = message.body as? String else { return }
+            owner?.didReceiveAction(action)
+        default:
+            break
+        }
     }
 }
