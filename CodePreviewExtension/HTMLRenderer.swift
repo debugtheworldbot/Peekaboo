@@ -28,6 +28,8 @@ enum HTMLRenderer {
                     font-size: 12.5px;
                     line-height: 1.5;
                     background: transparent;
+                    tab-size: 4;
+                    -moz-tab-size: 4;
                 }
                 .wrap { padding: 16px 20px; padding-top: 50px; }
                 .header {

@@ -82,3 +82,18 @@ targets:
         SKIP_INSTALL: YES
         LD_RUNPATH_SEARCH_PATHS: "$(inherited) @executable_path/../Frameworks @executable_path/../../../../Frameworks"
         SWIFT_EMIT_LOC_STRINGS: YES
+
+  CodePreviewExtensionTests:
+    type: bundle.unit-test
+    platform: macOS
+    scheme:
+      testTargets:
+        - CodePreviewExtensionTests
+    sources:
+      - path: CodePreviewExtensionTests
+    dependencies:
+      - target: CodePreviewExtension
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.codequicklook.CodeQuickLook.CodePreviewExtensionTests
+        GENERATE_INFOPLIST_FILE: YES
