@@ -77,6 +77,11 @@
                 <string>public.type-script</string>
                 <string>public.bash-script</string>
                 <string>public.zsh-script</string>
+                <!-- Markdown UTI declared in container's
+                     UTImportedTypeDeclarations so we win .md against
+                     other extensions that also claim
+                     net.daringfireball.markdown. -->
+                <string>com.codequicklook.markdown</string>
             </array>
             <key>QLSupportsSearchableItems</key>
             <true/>

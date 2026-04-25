@@ -44,13 +44,15 @@ There are no unit tests in this project.
 
 ## Architecture — what's non-obvious
 
-### Cmd+F can't be intercepted from the extension; `/` via the WebView's DOM is the working path
+### The entire search UI lives in the WKWebView's DOM, not in AppKit
 
-The Quick Look panel is hosted by the calling app (Finder). Cross-process keyboard delivery into a QL extension is, in practice, one-way: text typed into a focused control (e.g. an `NSTextField`, or a focused element inside a `WKWebView`) is delivered, but key equivalents are not. `NSApp.sendEvent:` runs in Finder; key equivalents are checked *before* `keyDown` dispatch, Finder's `File → Find` claims `Cmd+F` at the menu, and the remote-view bridge does not forward `performKeyEquivalent:` from Finder's window into the extension's view tree. Empirically none of these intercept `Cmd+F`: extension `keyDown` overrides, `performKeyEquivalent` overrides on the container view or on a `WKWebView` subclass, or `NSEvent.addLocalMonitorForEvents` installed in QuickLookUIService (the monitor only sees events in its own process; `Cmd+F` is in Finder's). The third-party Peek Quick Look extension works around this by running a helper app with the Accessibility entitlement that taps `Cmd+F` system-wide and forwards it to the extension via IPC; we don't.
+The hard constraint: a Quick Look extension cannot intercept *any* keyboard shortcut from the host (Finder), and worse, **a focused `NSTextField` inside the extension still loses every `Cmd`-modified keystroke to Finder's main menu** — `Cmd+A` selects files in Finder, `Cmd+W` closes a Finder window, `Cmd+C` copies the selected file, etc. `NSApp.sendEvent:` runs in Finder, key equivalents are checked before `keyDown` dispatch, and the remote-view bridge into QuickLookUIService does not forward `performKeyEquivalent:`. None of these intercept `Cmd+F`/`Cmd+A`/etc.: extension `keyDown` overrides, `performKeyEquivalent` overrides on the container view or a `WKWebView` subclass, or `NSEvent.addLocalMonitorForEvents` (it only sees events in QuickLookUIService; the keystrokes are in Finder). Apps like the third-party Peek work around this with an Accessibility-entitled helper app that taps shortcuts system-wide; we don't ship one.
 
-What *does* reach the extension reliably is **DOM `keydown` inside `WKWebView`**, because WebKit's input path goes through the WebContent process once the WebView is first responder. `HTMLRenderer.swift` injects a `keydown` listener that posts a `'showSearch'` message via `webkit.messageHandlers.cqlAction`; `PreviewViewController.didReceiveAction` shows the native `SearchBar`. The shortcut is `/` (vim/GitHub style) — `Cmd+F` is also bound at the JS level but only fires if Apple ever changes the bridge to deliver it. To make the WebView immediately first responder so the user doesn't have to click into the preview first, `viewDidAppear` calls `window.makeFirstResponder(self.webView)`.
+So the search UI — trigger button, input field, count, prev/next, close — is built entirely in HTML/CSS inside `HTMLRenderer.swift`, and every key it cares about (`Enter`, `Shift+Enter`, `Esc`, `/`, `Cmd+F` as a no-op fallback) is handled by JavaScript `keydown` listeners on `<input>` and `document`. Inside an `<input>` element, WebKit's WebContent process consumes editing shortcuts (`Cmd+A`, `Cmd+C`, `Cmd+V`, `Cmd+X`, `Cmd+Z`) before AppKit ever sees them — that is the whole reason the UI must be in the WebView. `Cmd+F` is also bound in JS but only fires if a future macOS changes the bridge.
 
-The `keyDown` / `performKeyEquivalent` overrides on `ContainerView` and `ShortcutHandlingWebView`, the `NSEvent` local monitor in `installEventMonitor`, and the `PreviewKeyboardShortcut` parser are kept as fallbacks for any hosting configuration where AppKit *does* dispatch in-process — but in standard Finder Quick Look they will not fire for `Cmd+F` / `Cmd+G`. New shortcuts that need to work reliably should be added to the JS `keydown` block in `HTMLRenderer.swift`, dispatched as a `cqlAction` message, and handled in `PreviewViewController.didReceiveAction`.
+Swift in `PreviewViewController.swift` is intentionally minimal: load the HTML, then in `viewDidAppear` call `window.makeFirstResponder(self.webView)` so the WebView is immediately first responder and DOM `keydown` flows without a click. There is no `WKScriptMessageHandler`, no `NSEvent` monitor, no key handling on `NSView` subclasses — adding any of those for keyboard work is a trap because it'll appear to work in unit tests but never fire in the actual host.
+
+New search-related shortcuts go in the second IIFE of the `<script>` block in `HTMLRenderer.swift` (the one that wires `#cql-trigger` / `#cql-input` / `#cql-close`). The first IIFE owns the highlight DOM walk; expose new commands as `window.__cql_*` functions so future Swift→JS calls (via `evaluateJavaScript`) can drive them if needed.
 
 ### Search is implemented in JavaScript, not WKFindConfiguration
 
@@ -58,10 +60,8 @@ The `keyDown` / `performKeyEquivalent` overrides on `ContainerView` and `Shortcu
 
 - `window.__cql_search(query, forward, rebuild)` walks text nodes, wraps matches in `<mark class="cql-match">`, and tracks `matches[]` + `currentIndex`.
 - The current match also gets `cql-current` and is scrolled into view.
-- Results are reported back via `webkit.messageHandlers.searchResult.postMessage({total, current})` — wired to Swift through `ScriptHandler` (a private `WKScriptMessageHandler` defined at the bottom of `PreviewViewController.swift`) which calls `didReceiveSearchResult` on the controller.
+- Match count is reported in-page by calling `window.__cql_set_count(total, current)` (defined by the search-bar IIFE) — no Swift round trip.
 - `originalHTML` is cached on first search so `__cql_clear` can restore the unhighlighted DOM cheaply.
-
-The Swift→JS bridge in `performSearch` interpolates the query string directly into JS source, so any change to it must keep the `jsEscape(_:)` call (escapes `\`, `'`, `\n`, `\r`).
 
 ### HTML template (`HTMLRenderer.swift`)
 

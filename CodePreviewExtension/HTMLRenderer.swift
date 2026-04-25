@@ -79,6 +79,104 @@ enum HTMLRenderer {
                     color: #000;
                     box-shadow: 0 0 0 1px rgba(0,0,0,0.2);
                 }
+
+                /* ============ 搜索栏（HTML，不用 NSTextField） ============
+                 * 搜索 UI 必须在 WebView 内，因为 QL 扩展里 NSTextField 拿到焦点后
+                 * Cmd+A / Cmd+C / Cmd+W 等仍然会被 Finder 主菜单抢走，根本不到达
+                 * 文本编辑器；而 <input> 内的所有按键都被 WebKit 在自己的进程里
+                 * 消化掉，不会回到 AppKit 的菜单匹配。
+                 */
+                #cql-trigger, #cql-searchbar {
+                    position: fixed;
+                    top: 8px;
+                    right: 12px;
+                    z-index: 10;
+                    user-select: none; -webkit-user-select: none;
+                }
+                #cql-trigger {
+                    width: 28px; height: 28px;
+                    padding: 0;
+                    border-radius: 14px;
+                    border: 0.5px solid rgba(0,0,0,0.18);
+                    background: rgba(255,255,255,0.7);
+                    backdrop-filter: blur(8px);
+                    color: rgba(0,0,0,0.55);
+                    cursor: pointer;
+                    font: 600 14px ui-monospace, monospace;
+                    line-height: 1;
+                    transition: background 0.12s, color 0.12s;
+                }
+                #cql-trigger:hover {
+                    background: rgba(255,255,255,0.95);
+                    color: rgba(0,0,0,0.85);
+                }
+                @media (prefers-color-scheme: dark) {
+                    #cql-trigger {
+                        background: rgba(60,60,60,0.7);
+                        border-color: rgba(255,255,255,0.18);
+                        color: rgba(255,255,255,0.65);
+                    }
+                    #cql-trigger:hover {
+                        background: rgba(90,90,90,0.95);
+                        color: rgba(255,255,255,0.95);
+                    }
+                }
+
+                #cql-searchbar {
+                    width: 340px; height: 32px;
+                    padding: 0 6px;
+                    display: flex; align-items: center; gap: 2px;
+                    background: rgba(255,255,255,0.96);
+                    backdrop-filter: blur(12px);
+                    border: 0.5px solid rgba(0,0,0,0.18);
+                    border-radius: 6px;
+                    box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+                }
+                @media (prefers-color-scheme: dark) {
+                    #cql-searchbar {
+                        background: rgba(45,45,45,0.96);
+                        border-color: rgba(255,255,255,0.16);
+                        box-shadow: 0 2px 12px rgba(0,0,0,0.4);
+                    }
+                }
+                #cql-input {
+                    flex: 1; min-width: 0;
+                    border: none; outline: none; background: transparent;
+                    font: 12px ui-monospace, SFMono-Regular, monospace;
+                    color: inherit;
+                    padding: 0 6px;
+                }
+                #cql-count {
+                    font-size: 10px;
+                    color: rgba(0,0,0,0.45);
+                    min-width: 44px; text-align: right;
+                    padding-right: 4px;
+                }
+                @media (prefers-color-scheme: dark) {
+                    #cql-count { color: rgba(255,255,255,0.45); }
+                }
+                #cql-count.cql-empty { color: #d44; }
+                #cql-searchbar button {
+                    width: 22px; height: 22px;
+                    padding: 0;
+                    border: none; background: transparent;
+                    color: rgba(0,0,0,0.5);
+                    border-radius: 4px;
+                    cursor: pointer;
+                    font: 11px/1 -apple-system, "Helvetica Neue", sans-serif;
+                }
+                #cql-searchbar button:hover {
+                    background: rgba(0,0,0,0.08);
+                    color: rgba(0,0,0,0.9);
+                }
+                @media (prefers-color-scheme: dark) {
+                    #cql-searchbar button { color: rgba(255,255,255,0.55); }
+                    #cql-searchbar button:hover {
+                        background: rgba(255,255,255,0.12);
+                        color: rgba(255,255,255,0.95);
+                    }
+                }
+                [hidden] { display: none !important; }
             </style>
         </head>
         <body>
@@ -86,6 +184,17 @@ enum HTMLRenderer {
             <div class="wrap">
                 <pre><code id="code" class="hljs language-\(language)">\(escapedCode)</code></pre>
             </div>
+
+            <button id="cql-trigger" type="button" title="Find in file (/)">⌕</button>
+            <div id="cql-searchbar" hidden>
+                <input id="cql-input" type="text" placeholder="Find" autocomplete="off"
+                       autocapitalize="off" spellcheck="false">
+                <span id="cql-count"></span>
+                <button id="cql-prev" type="button" title="Previous (Shift+Enter)">▲</button>
+                <button id="cql-next" type="button" title="Next (Enter)">▼</button>
+                <button id="cql-close" type="button" title="Close (Esc)">✕</button>
+            </div>
+
             <script>
                 (function() {
                     var el = document.getElementById('code');
@@ -132,20 +241,20 @@ enum HTMLRenderer {
                     el.classList.add('line-numbered');
                 })();
 
-                // ============ 搜索逻辑 ============
+                // ============ 搜索逻辑（高亮） ============
                 (function() {
-                    var matches = [];           // 当前匹配的 <mark> 元素数组
+                    var matches = [];
                     var currentIndex = -1;
                     var lastQuery = '';
                     var codeEl = document.getElementById('code');
-                    var originalHTML = null;    // 原始高亮后 HTML，便于清除
+                    var originalHTML = null;
 
-                    function postResult() {
-                        if (window.webkit && webkit.messageHandlers && webkit.messageHandlers.searchResult) {
-                            webkit.messageHandlers.searchResult.postMessage({
-                                total: matches.length,
-                                current: matches.length === 0 ? 0 : (currentIndex + 1)
-                            });
+                    function reportCount() {
+                        if (window.__cql_set_count) {
+                            window.__cql_set_count(
+                                matches.length,
+                                matches.length === 0 ? 0 : (currentIndex + 1)
+                            );
                         }
                     }
 
@@ -175,13 +284,11 @@ enum HTMLRenderer {
 
                         if (!query) return;
 
-                        // 遍历所有文本节点，包 <mark>
                         var re = new RegExp(escapeRegex(query), 'gi');
                         var walker = document.createTreeWalker(codeEl, NodeFilter.SHOW_TEXT, null, false);
                         var textNodes = [];
                         var node;
                         while ((node = walker.nextNode())) {
-                            // 跳过行号伪元素影响（行号是 ::before content，不会进 walker）
                             textNodes.push(node);
                         }
 
@@ -206,7 +313,7 @@ enum HTMLRenderer {
                                 frag.appendChild(mark);
                                 matches.push(mark);
                                 lastIdx = m.index + m[0].length;
-                                if (m[0].length === 0) re.lastIndex++; // 防止零宽匹配死循环
+                                if (m[0].length === 0) re.lastIndex++;
                             }
                             if (lastIdx < text.length) {
                                 frag.appendChild(document.createTextNode(text.slice(lastIdx)));
@@ -220,14 +327,10 @@ enum HTMLRenderer {
                             currentIndex = -1;
                             return;
                         }
-                        // 清掉之前的 current
                         matches.forEach(function(m) { m.classList.remove('cql-current'); });
-
-                        // 环绕
                         if (idx < 0) idx = matches.length - 1;
                         if (idx >= matches.length) idx = 0;
                         currentIndex = idx;
-
                         var el = matches[idx];
                         el.classList.add('cql-current');
                         el.scrollIntoView({ block: 'center', behavior: 'smooth' });
@@ -240,46 +343,105 @@ enum HTMLRenderer {
                         } else if (matches.length > 0) {
                             setCurrent(currentIndex + (forward ? 1 : -1));
                         }
-                        postResult();
+                        reportCount();
                     };
 
                     window.__cql_clear = function() {
                         clearMarks();
-                        postResult();
+                        reportCount();
                     };
                 })();
 
-                // ============ 键盘快捷键 ============
-                // QL 扩展无法收到 Cmd+F：宿主进程 Finder 的 File→Find 菜单会先吞掉它，
-                // 跨进程视图桥也不转发 performKeyEquivalent:。但 WebView 内部的 DOM
-                // keydown 一旦 WebView 是 firstResponder 就会正常派发，所以我们用
-                // `/` 作为打开搜索的快捷键（vim/GitHub 风格），并把 Cmd+F 也绑上以
-                // 防 Apple 哪天修复桥的转发；事件最终通过 webkit.messageHandlers
-                // 回到 Swift 显示原生 SearchBar。
+                // ============ 搜索栏（UI + 快捷键） ============
                 (function() {
-                    function isTypingTarget(t) {
-                        if (!t) return false;
-                        var tag = t.tagName;
-                        return tag === 'INPUT' || tag === 'TEXTAREA' || t.isContentEditable;
+                    var trigger = document.getElementById('cql-trigger');
+                    var bar = document.getElementById('cql-searchbar');
+                    var input = document.getElementById('cql-input');
+                    var count = document.getElementById('cql-count');
+                    var prev = document.getElementById('cql-prev');
+                    var next = document.getElementById('cql-next');
+                    var closeBtn = document.getElementById('cql-close');
+
+                    function show() {
+                        bar.hidden = false;
+                        trigger.hidden = true;
+                        input.focus();
+                        input.select();
                     }
-                    function postAction(name) {
-                        if (window.webkit && webkit.messageHandlers && webkit.messageHandlers.cqlAction) {
-                            webkit.messageHandlers.cqlAction.postMessage(name);
+
+                    function hide() {
+                        bar.hidden = true;
+                        trigger.hidden = false;
+                        if (input.value) {
+                            input.value = '';
+                        }
+                        if (window.__cql_clear) window.__cql_clear();
+                    }
+
+                    function search(forward) {
+                        if (window.__cql_search) {
+                            window.__cql_search(input.value, forward, false);
                         }
                     }
-                    document.addEventListener('keydown', function(e) {
-                        if (e.key === '/' && !e.metaKey && !e.ctrlKey && !e.altKey) {
-                            if (isTypingTarget(e.target)) return;
+
+                    trigger.addEventListener('click', show);
+                    closeBtn.addEventListener('click', hide);
+                    prev.addEventListener('click', function() { search(false); });
+                    next.addEventListener('click', function() { search(true); });
+
+                    // 实时搜索：输入即重建索引
+                    input.addEventListener('input', function() {
+                        if (window.__cql_search) {
+                            window.__cql_search(input.value, true, true);
+                        }
+                    });
+
+                    // 输入框内的键：Enter / Shift+Enter / Esc
+                    // Cmd+A、Cmd+C、Cmd+V、Cmd+Z 等编辑快捷键由 WebKit 自己消化，
+                    // 不会回到 Finder 的菜单匹配——这就是把 UI 放进 WebView 的关键。
+                    input.addEventListener('keydown', function(e) {
+                        if (e.key === 'Enter') {
                             e.preventDefault();
-                            postAction('showSearch');
+                            search(!e.shiftKey);
+                            return;
+                        }
+                        if (e.key === 'Escape') {
+                            e.preventDefault();
+                            hide();
+                            return;
+                        }
+                    });
+
+                    // 全局快捷键：`/` 打开搜索，Cmd+F 也尝试一下（Finder 通常会抢走）
+                    document.addEventListener('keydown', function(e) {
+                        var t = e.target;
+                        var typing = t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable);
+                        if (e.key === '/' && !e.metaKey && !e.ctrlKey && !e.altKey && !typing) {
+                            e.preventDefault();
+                            show();
                             return;
                         }
                         if (e.key === 'f' && e.metaKey && !e.ctrlKey && !e.altKey && !e.shiftKey) {
                             e.preventDefault();
-                            postAction('showSearch');
+                            show();
                             return;
                         }
                     }, true);
+
+                    window.__cql_set_count = function(total, current) {
+                        if (total === 0) {
+                            if (input.value) {
+                                count.textContent = '0 results';
+                                count.classList.add('cql-empty');
+                            } else {
+                                count.textContent = '';
+                                count.classList.remove('cql-empty');
+                            }
+                        } else {
+                            count.textContent = current + '/' + total;
+                            count.classList.remove('cql-empty');
+                        }
+                    };
                 })();
             </script>
         </body>

@@ -13,7 +13,6 @@
 		3B221250E9AC763B4614833E /* HighlightLanguage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6A051C3CC154CB53FE4F3EF6 /* HighlightLanguage.swift */; };
 		71207A84FAFDF7D294D5453A /* PreviewViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = B4A30DFDA4069915B79FCCF8 /* PreviewViewController.swift */; };
 		727D526E97291645C6EA1956 /* PreviewKeyboardShortcut.swift in Sources */ = {isa = PBXBuildFile; fileRef = 99E985FC35EECBD709B4163B /* PreviewKeyboardShortcut.swift */; };
-		789B04AD76B0EDEA8132820B /* SearchBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = FCC451F86D2121EBC47E7989 /* SearchBar.swift */; };
 		843274A238274CBA6C5B9BB2 /* highlight.min.js in Resources */ = {isa = PBXBuildFile; fileRef = D6E51FE292D299407039E0EE /* highlight.min.js */; };
 		965EF648FDA0347C10DCC809 /* HTMLRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43A55924979B5A972C74D870 /* HTMLRenderer.swift */; };
 		9FEE9F32BF46BFB5DF793021 /* CodePreviewExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 1567CDB0B5ECD892DCF34EE3 /* CodePreviewExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
@@ -60,7 +59,6 @@
 		B861BE77B39AAEE8721C209A /* CodeQuickLook.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = CodeQuickLook.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		C32BF56823C41490CC4A1E2E /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		D6E51FE292D299407039E0EE /* highlight.min.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = highlight.min.js; sourceTree = "<group>"; };
-		FCC451F86D2121EBC47E7989 /* SearchBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchBar.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -100,7 +98,6 @@
 				43A55924979B5A972C74D870 /* HTMLRenderer.swift */,
 				99E985FC35EECBD709B4163B /* PreviewKeyboardShortcut.swift */,
 				B4A30DFDA4069915B79FCCF8 /* PreviewViewController.swift */,
-				FCC451F86D2121EBC47E7989 /* SearchBar.swift */,
 			);
 			path = CodePreviewExtension;
 			sourceTree = "<group>";
@@ -264,7 +261,6 @@
 				3B221250E9AC763B4614833E /* HighlightLanguage.swift in Sources */,
 				AE12A0C5BB4B0AFDA37E8CCA /* PreviewKeyboardShortcut.swift in Sources */,
 				71207A84FAFDF7D294D5453A /* PreviewViewController.swift in Sources */,
-				789B04AD76B0EDEA8132820B /* SearchBar.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
