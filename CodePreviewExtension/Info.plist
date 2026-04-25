@@ -53,6 +53,30 @@
                 <string>com.microsoft.typescript</string>
                 <string>public.makefile</string>
                 <string>public.toml</string>
+                <!-- UTIs registered by competing third-party Quick Look
+                     extensions (CodePeek, CodePeek+). Claim them directly
+                     so .jsx / .vue / .kt / .dart / .gradle / .go / .rs / .lua
+                     and friends are routed to us rather than handed off to
+                     a (possibly disabled) third-party extension. -->
+                <string>com.onderk.codepeekplus.additional-source-text</string>
+                <string>com.onderk.codepeekplus.tsx-source</string>
+                <string>com.onderk.codepeekplus.go-source</string>
+                <string>com.onderk.codepeekplus.rust-source</string>
+                <string>com.onderk.codepeekplus.csharp-source</string>
+                <string>com.onderk.codepeekplus.sql-source</string>
+                <string>com.onderk.codepeekplus.toml</string>
+                <string>public.go-source</string>
+                <string>public.rust-source</string>
+                <string>public.kotlin-source</string>
+                <string>public.dart-source</string>
+                <string>public.scala-source</string>
+                <string>public.lua-script</string>
+                <string>public.r-source</string>
+                <string>public.haskell-source</string>
+                <string>public.protobuf-source</string>
+                <string>public.type-script</string>
+                <string>public.bash-script</string>
+                <string>public.zsh-script</string>
             </array>
             <key>QLSupportsSearchableItems</key>
             <true/>
