@@ -9,7 +9,6 @@
 /* Begin PBXBuildFile section */
 		0EBF79CB36EDD3BCCA16FA84 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = C32BF56823C41490CC4A1E2E /* Assets.xcassets */; };
 		1B5667B1799DD5DB3A9BB889 /* CodeQuickLookApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 24B79FFBE2A6A46A7BA588E9 /* CodeQuickLookApp.swift */; };
-		2ECBD4E4E962140978A5B7EE /* MainInterface.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = CA85494311F0A18095AF71EF /* MainInterface.storyboard */; };
 		3B221250E9AC763B4614833E /* HighlightLanguage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6A051C3CC154CB53FE4F3EF6 /* HighlightLanguage.swift */; };
 		71207A84FAFDF7D294D5453A /* PreviewViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = B4A30DFDA4069915B79FCCF8 /* PreviewViewController.swift */; };
 		789B04AD76B0EDEA8132820B /* SearchBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = FCC451F86D2121EBC47E7989 /* SearchBar.swift */; };
@@ -45,7 +44,6 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
-		08D6D51F7D680081ECE36B9A /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/MainInterface.storyboard; sourceTree = "<group>"; };
 		0C4F950CFE959DB3E6EDA3BF /* github-dark.css */ = {isa = PBXFileReference; lastKnownFileType = text.css; path = "github-dark.css"; sourceTree = "<group>"; };
 		1567CDB0B5ECD892DCF34EE3 /* CodePreviewExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = CodePreviewExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		24B79FFBE2A6A46A7BA588E9 /* CodeQuickLookApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CodeQuickLookApp.swift; sourceTree = "<group>"; };
@@ -82,7 +80,6 @@
 		A8C9FF633450FCBA8AA99F41 /* CodePreviewExtension */ = {
 			isa = PBXGroup;
 			children = (
-				CA85494311F0A18095AF71EF /* MainInterface.storyboard */,
 				11CA47D58B1F711EE4C4272C /* Resources */,
 				6A051C3CC154CB53FE4F3EF6 /* HighlightLanguage.swift */,
 				43A55924979B5A972C74D870 /* HTMLRenderer.swift */,
@@ -195,7 +192,6 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				2ECBD4E4E962140978A5B7EE /* MainInterface.storyboard in Resources */,
 				CFAC6164E1DBA8A63DE6370A /* github-dark.css in Resources */,
 				D365DDE2A93A300D9511C1F5 /* github.css in Resources */,
 				843274A238274CBA6C5B9BB2 /* highlight.min.js in Resources */,
@@ -241,17 +237,6 @@
 			targetProxy = 1F0F499D55F16B87D3A3B3D4 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
-
-/* Begin PBXVariantGroup section */
-		CA85494311F0A18095AF71EF /* MainInterface.storyboard */ = {
-			isa = PBXVariantGroup;
-			children = (
-				08D6D51F7D680081ECE36B9A /* Base */,
-			);
-			name = MainInterface.storyboard;
-			sourceTree = "<group>";
-		};
-/* End PBXVariantGroup section */
 
 /* Begin XCBuildConfiguration section */
 		00F85BB86D800496143B4AD9 /* Debug */ = {

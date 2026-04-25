@@ -14,6 +14,7 @@ class PreviewViewController: NSViewController, QLPreviewingController {
     override func loadView() {
         let container = ContainerView(frame: NSRect(x: 0, y: 0, width: 800, height: 600))
         container.autoresizingMask = [.width, .height]
+        preferredContentSize = NSSize(width: 800, height: 600)
 
         // WebView
         let config = WKWebViewConfiguration()
@@ -73,6 +74,8 @@ class PreviewViewController: NSViewController, QLPreviewingController {
     // MARK: - QLPreviewingController
 
     func preparePreviewOfFile(at url: URL, completionHandler handler: @escaping (Error?) -> Void) {
+        _ = self.view  // force loadView() if Quick Look hasn't requested the view yet
+
         let language = HighlightLanguage.detect(from: url)
         var code: String
 
