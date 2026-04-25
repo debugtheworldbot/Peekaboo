@@ -50,7 +50,9 @@
                 <string>public.html</string>
                 <string>public.css</string>
                 <string>com.netscape.javascript-source</string>
+                <string>com.microsoft.typescript</string>
                 <string>public.makefile</string>
+                <string>public.toml</string>
             </array>
             <key>QLSupportsSearchableItems</key>
             <true/>
