@@ -1,0 +1,84 @@
+name: CodeQuickLook
+options:
+  bundleIdPrefix: com.codequicklook
+  deploymentTarget:
+    macOS: "11.0"
+  createIntermediateGroups: true
+  defaultConfig: Debug
+  groupSortPosition: top
+
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    CODE_SIGN_STYLE: Automatic
+    DEVELOPMENT_TEAM: ""
+    ENABLE_HARDENED_RUNTIME: YES
+    DEAD_CODE_STRIPPING: YES
+    CLANG_ENABLE_MODULES: YES
+    SWIFT_EMIT_LOC_STRINGS: YES
+  configs:
+    Debug:
+      SWIFT_OPTIMIZATION_LEVEL: "-Onone"
+      SWIFT_ACTIVE_COMPILATION_CONDITIONS: DEBUG
+    Release:
+      SWIFT_OPTIMIZATION_LEVEL: "-O"
+
+targets:
+  CodeQuickLook:
+    type: application
+    platform: macOS
+    scheme:
+      testTargets: []
+      gatherCoverageData: false
+      commandLineArguments: {}
+      environmentVariables: {}
+    sources:
+      - path: CodeQuickLook
+        excludes:
+          - Info.plist
+          - CodeQuickLook.entitlements
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.codequicklook.CodeQuickLook
+        PRODUCT_NAME: CodeQuickLook
+        INFOPLIST_FILE: CodeQuickLook/Info.plist
+        CODE_SIGN_ENTITLEMENTS: CodeQuickLook/CodeQuickLook.entitlements
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        COMBINE_HIDPI_IMAGES: YES
+        ENABLE_PREVIEWS: YES
+        GENERATE_INFOPLIST_FILE: NO
+        LD_RUNPATH_SEARCH_PATHS: "$(inherited) @executable_path/../Frameworks"
+    dependencies:
+      - target: CodePreviewExtension
+
+  CodePreviewExtension:
+    type: app-extension
+    platform: macOS
+    scheme:
+      testTargets: []
+      gatherCoverageData: false
+    sources:
+      - path: CodePreviewExtension
+        excludes:
+          - Info.plist
+          - CodePreviewExtension.entitlements
+          - Resources
+      - path: CodePreviewExtension/Resources/highlight.min.js
+        buildPhase: resources
+      - path: CodePreviewExtension/Resources/github.css
+        buildPhase: resources
+      - path: CodePreviewExtension/Resources/github-dark.css
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.codequicklook.CodeQuickLook.CodePreviewExtension
+        PRODUCT_NAME: CodePreviewExtension
+        INFOPLIST_FILE: CodePreviewExtension/Info.plist
+        CODE_SIGN_ENTITLEMENTS: CodePreviewExtension/CodePreviewExtension.entitlements
+        GENERATE_INFOPLIST_FILE: NO
+        SKIP_INSTALL: YES
+        LD_RUNPATH_SEARCH_PATHS: "$(inherited) @executable_path/../Frameworks @executable_path/../../../../Frameworks"
+        SWIFT_EMIT_LOC_STRINGS: YES
