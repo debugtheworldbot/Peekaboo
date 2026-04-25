@@ -44,24 +44,11 @@ There are no unit tests in this project.
 
 ## Architecture — what's non-obvious
 
-### The entire search UI lives in the WKWebView's DOM, not in AppKit
+### No in-preview keyboard input — by design
 
-The hard constraint: a Quick Look extension cannot intercept *any* keyboard shortcut from the host (Finder), and worse, **a focused `NSTextField` inside the extension still loses every `Cmd`-modified keystroke to Finder's main menu** — `Cmd+A` selects files in Finder, `Cmd+W` closes a Finder window, `Cmd+C` copies the selected file, etc. `NSApp.sendEvent:` runs in Finder, key equivalents are checked before `keyDown` dispatch, and the remote-view bridge into QuickLookUIService does not forward `performKeyEquivalent:`. None of these intercept `Cmd+F`/`Cmd+A`/etc.: extension `keyDown` overrides, `performKeyEquivalent` overrides on the container view or a `WKWebView` subclass, or `NSEvent.addLocalMonitorForEvents` (it only sees events in QuickLookUIService; the keystrokes are in Finder). Apps like the third-party Peek work around this with an Accessibility-entitled helper app that taps shortcuts system-wide; we don't ship one.
+The extension intentionally has no search bar, no key handling, and no `WKScriptMessageHandler`. A Quick Look extension cannot reliably receive *any* keyboard input from the host (Finder): the QL panel runs in Finder's process, Finder's main window remains the keyboard target, the main menu eats every `Cmd`-modified key, and the remote-view bridge into QuickLookUIService does not forward `performKeyEquivalent:` or plain `keyDown:` to the extension's view tree. Even an `<input>` inside a focused `WKWebView` doesn't get keystrokes — there is nothing the extension can override (extension `keyDown`, `performKeyEquivalent` on the container view or a `WKWebView` subclass, `NSEvent.addLocalMonitorForEvents` in QuickLookUIService) that catches the events. The third-party Peek extension works around this with a separate Accessibility-entitled helper app that taps `Cmd`-shortcuts system-wide; we don't ship one. Don't try to add keyboard-driven UI here without that helper — it'll appear to work in tests and silently fail in the actual host.
 
-So the search UI — trigger button, input field, count, prev/next, close — is built entirely in HTML/CSS inside `HTMLRenderer.swift`, and every key it cares about (`Enter`, `Shift+Enter`, `Esc`, `/`, `Cmd+F` as a no-op fallback) is handled by JavaScript `keydown` listeners on `<input>` and `document`. Inside an `<input>` element, WebKit's WebContent process consumes editing shortcuts (`Cmd+A`, `Cmd+C`, `Cmd+V`, `Cmd+X`, `Cmd+Z`) before AppKit ever sees them — that is the whole reason the UI must be in the WebView. `Cmd+F` is also bound in JS but only fires if a future macOS changes the bridge.
-
-Swift in `PreviewViewController.swift` is intentionally minimal: load the HTML, then in `viewDidAppear` call `window.makeFirstResponder(self.webView)` so the WebView is immediately first responder and DOM `keydown` flows without a click. There is no `WKScriptMessageHandler`, no `NSEvent` monitor, no key handling on `NSView` subclasses — adding any of those for keyboard work is a trap because it'll appear to work in unit tests but never fire in the actual host.
-
-New search-related shortcuts go in the second IIFE of the `<script>` block in `HTMLRenderer.swift` (the one that wires `#cql-trigger` / `#cql-input` / `#cql-close`). The first IIFE owns the highlight DOM walk; expose new commands as `window.__cql_*` functions so future Swift→JS calls (via `evaluateJavaScript`) can drive them if needed.
-
-### Search is implemented in JavaScript, not WKFindConfiguration
-
-`WKFindConfiguration` only returns a `Bool` — no match count, no current index — so it can't drive a `1/12`-style status. The search runs entirely in `HTMLRenderer.swift`'s injected JS:
-
-- `window.__cql_search(query, forward, rebuild)` walks text nodes, wraps matches in `<mark class="cql-match">`, and tracks `matches[]` + `currentIndex`.
-- The current match also gets `cql-current` and is scrolled into view.
-- Match count is reported in-page by calling `window.__cql_set_count(total, current)` (defined by the search-bar IIFE) — no Swift round trip.
-- `originalHTML` is cached on first search so `__cql_clear` can restore the unhighlighted DOM cheaply.
+Mouse events do bridge across, so clickable controls (buttons, scroll, selection) work fine. The standard WebKit right-click context menu inside selected text also works (Cut / Copy / Paste / Select All).
 
 ### HTML template (`HTMLRenderer.swift`)
 

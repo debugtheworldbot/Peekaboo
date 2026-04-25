@@ -7,16 +7,13 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		088B69E55C3849A3795B30B7 /* PreviewKeyboardShortcutTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49368D513B71722673B392B2 /* PreviewKeyboardShortcutTests.swift */; };
 		0EBF79CB36EDD3BCCA16FA84 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = C32BF56823C41490CC4A1E2E /* Assets.xcassets */; };
 		1B5667B1799DD5DB3A9BB889 /* CodeQuickLookApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 24B79FFBE2A6A46A7BA588E9 /* CodeQuickLookApp.swift */; };
 		3B221250E9AC763B4614833E /* HighlightLanguage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6A051C3CC154CB53FE4F3EF6 /* HighlightLanguage.swift */; };
 		71207A84FAFDF7D294D5453A /* PreviewViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = B4A30DFDA4069915B79FCCF8 /* PreviewViewController.swift */; };
-		727D526E97291645C6EA1956 /* PreviewKeyboardShortcut.swift in Sources */ = {isa = PBXBuildFile; fileRef = 99E985FC35EECBD709B4163B /* PreviewKeyboardShortcut.swift */; };
 		843274A238274CBA6C5B9BB2 /* highlight.min.js in Resources */ = {isa = PBXBuildFile; fileRef = D6E51FE292D299407039E0EE /* highlight.min.js */; };
 		965EF648FDA0347C10DCC809 /* HTMLRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43A55924979B5A972C74D870 /* HTMLRenderer.swift */; };
 		9FEE9F32BF46BFB5DF793021 /* CodePreviewExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 1567CDB0B5ECD892DCF34EE3 /* CodePreviewExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
-		AE12A0C5BB4B0AFDA37E8CCA /* PreviewKeyboardShortcut.swift in Sources */ = {isa = PBXBuildFile; fileRef = 99E985FC35EECBD709B4163B /* PreviewKeyboardShortcut.swift */; };
 		CFAC6164E1DBA8A63DE6370A /* github-dark.css in Resources */ = {isa = PBXBuildFile; fileRef = 0C4F950CFE959DB3E6EDA3BF /* github-dark.css */; };
 		D365DDE2A93A300D9511C1F5 /* github.css in Resources */ = {isa = PBXBuildFile; fileRef = 8188360F45D945BEA3969851 /* github.css */; };
 /* End PBXBuildFile section */
@@ -50,11 +47,8 @@
 		1567CDB0B5ECD892DCF34EE3 /* CodePreviewExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = CodePreviewExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		24B79FFBE2A6A46A7BA588E9 /* CodeQuickLookApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CodeQuickLookApp.swift; sourceTree = "<group>"; };
 		43A55924979B5A972C74D870 /* HTMLRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HTMLRenderer.swift; sourceTree = "<group>"; };
-		49368D513B71722673B392B2 /* PreviewKeyboardShortcutTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreviewKeyboardShortcutTests.swift; sourceTree = "<group>"; };
 		6A051C3CC154CB53FE4F3EF6 /* HighlightLanguage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HighlightLanguage.swift; sourceTree = "<group>"; };
 		8188360F45D945BEA3969851 /* github.css */ = {isa = PBXFileReference; lastKnownFileType = text.css; path = github.css; sourceTree = "<group>"; };
-		99E985FC35EECBD709B4163B /* PreviewKeyboardShortcut.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreviewKeyboardShortcut.swift; sourceTree = "<group>"; };
-		A2017EE09FAAAA40471277A1 /* CodePreviewExtensionTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = CodePreviewExtensionTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		B4A30DFDA4069915B79FCCF8 /* PreviewViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreviewViewController.swift; sourceTree = "<group>"; };
 		B861BE77B39AAEE8721C209A /* CodeQuickLook.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = CodeQuickLook.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		C32BF56823C41490CC4A1E2E /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
@@ -72,19 +66,10 @@
 			path = Resources;
 			sourceTree = "<group>";
 		};
-		5ED996FE1DFA114DE4D34BDA /* CodePreviewExtensionTests */ = {
-			isa = PBXGroup;
-			children = (
-				49368D513B71722673B392B2 /* PreviewKeyboardShortcutTests.swift */,
-			);
-			path = CodePreviewExtensionTests;
-			sourceTree = "<group>";
-		};
 		7CA95962B016A96FD5CB7059 /* Products */ = {
 			isa = PBXGroup;
 			children = (
 				1567CDB0B5ECD892DCF34EE3 /* CodePreviewExtension.appex */,
-				A2017EE09FAAAA40471277A1 /* CodePreviewExtensionTests.xctest */,
 				B861BE77B39AAEE8721C209A /* CodeQuickLook.app */,
 			);
 			name = Products;
@@ -96,7 +81,6 @@
 				11CA47D58B1F711EE4C4272C /* Resources */,
 				6A051C3CC154CB53FE4F3EF6 /* HighlightLanguage.swift */,
 				43A55924979B5A972C74D870 /* HTMLRenderer.swift */,
-				99E985FC35EECBD709B4163B /* PreviewKeyboardShortcut.swift */,
 				B4A30DFDA4069915B79FCCF8 /* PreviewViewController.swift */,
 			);
 			path = CodePreviewExtension;
@@ -115,7 +99,6 @@
 			isa = PBXGroup;
 			children = (
 				A8C9FF633450FCBA8AA99F41 /* CodePreviewExtension */,
-				5ED996FE1DFA114DE4D34BDA /* CodePreviewExtensionTests */,
 				CA7B2640E9BF9CF59F59A96B /* CodeQuickLook */,
 				7CA95962B016A96FD5CB7059 /* Products */,
 			);
@@ -124,23 +107,6 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		558E16720245A0EC9DF4A62A /* CodePreviewExtensionTests */ = {
-			isa = PBXNativeTarget;
-			buildConfigurationList = F9B429C5DD10CADEBDD5AEE7 /* Build configuration list for PBXNativeTarget "CodePreviewExtensionTests" */;
-			buildPhases = (
-				B871B48BC5A43933B78176D1 /* Sources */,
-			);
-			buildRules = (
-			);
-			dependencies = (
-			);
-			name = CodePreviewExtensionTests;
-			packageProductDependencies = (
-			);
-			productName = CodePreviewExtensionTests;
-			productReference = A2017EE09FAAAA40471277A1 /* CodePreviewExtensionTests.xctest */;
-			productType = "com.apple.product-type.bundle.unit-test";
-		};
 		99A964E0ADA46E197B3B283B /* CodePreviewExtension */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = D32FE2D4FD418944D62795B7 /* Build configuration list for PBXNativeTarget "CodePreviewExtension" */;
@@ -188,10 +154,6 @@
 				BuildIndependentTargetsInParallel = YES;
 				LastUpgradeCheck = 1430;
 				TargetAttributes = {
-					558E16720245A0EC9DF4A62A = {
-						DevelopmentTeam = "";
-						ProvisioningStyle = Automatic;
-					};
 					99A964E0ADA46E197B3B283B = {
 						DevelopmentTeam = "";
 						ProvisioningStyle = Automatic;
@@ -217,7 +179,6 @@
 			projectRoot = "";
 			targets = (
 				99A964E0ADA46E197B3B283B /* CodePreviewExtension */,
-				558E16720245A0EC9DF4A62A /* CodePreviewExtensionTests */,
 				B06DC12E0E3A8B13D955190B /* CodeQuickLook */,
 			);
 		};
@@ -259,17 +220,7 @@
 			files = (
 				965EF648FDA0347C10DCC809 /* HTMLRenderer.swift in Sources */,
 				3B221250E9AC763B4614833E /* HighlightLanguage.swift in Sources */,
-				AE12A0C5BB4B0AFDA37E8CCA /* PreviewKeyboardShortcut.swift in Sources */,
 				71207A84FAFDF7D294D5453A /* PreviewViewController.swift in Sources */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		B871B48BC5A43933B78176D1 /* Sources */ = {
-			isa = PBXSourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				727D526E97291645C6EA1956 /* PreviewKeyboardShortcut.swift in Sources */,
-				088B69E55C3849A3795B30B7 /* PreviewKeyboardShortcutTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -404,38 +355,6 @@
 			};
 			name = Debug;
 		};
-		465EFB2EC81CF30E6C58EAC0 /* Debug */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				BUNDLE_LOADER = "$(TEST_HOST)";
-				COMBINE_HIDPI_IMAGES = YES;
-				GENERATE_INFOPLIST_FILE = YES;
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/../Frameworks",
-					"@loader_path/../Frameworks",
-				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.codequicklook.CodeQuickLook.CodePreviewExtensionTests;
-				SDKROOT = macosx;
-			};
-			name = Debug;
-		};
-		61325964AAC309F4E9FECB17 /* Release */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				BUNDLE_LOADER = "$(TEST_HOST)";
-				COMBINE_HIDPI_IMAGES = YES;
-				GENERATE_INFOPLIST_FILE = YES;
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/../Frameworks",
-					"@loader_path/../Frameworks",
-				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.codequicklook.CodeQuickLook.CodePreviewExtensionTests;
-				SDKROOT = macosx;
-			};
-			name = Release;
-		};
 		81492F46B5D97CEBAFA38F39 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -541,15 +460,6 @@
 			buildConfigurations = (
 				81492F46B5D97CEBAFA38F39 /* Debug */,
 				2A57A5996193CF632A34E82E /* Release */,
-			);
-			defaultConfigurationIsVisible = 0;
-			defaultConfigurationName = Debug;
-		};
-		F9B429C5DD10CADEBDD5AEE7 /* Build configuration list for PBXNativeTarget "CodePreviewExtensionTests" */ = {
-			isa = XCConfigurationList;
-			buildConfigurations = (
-				465EFB2EC81CF30E6C58EAC0 /* Debug */,
-				61325964AAC309F4E9FECB17 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;

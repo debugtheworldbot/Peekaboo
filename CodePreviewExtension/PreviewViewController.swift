@@ -19,15 +19,6 @@ class PreviewViewController: NSViewController, QLPreviewingController {
         self.view = container
     }
 
-    override func viewDidAppear() {
-        super.viewDidAppear()
-        // 让 WebView 立刻拿到焦点：搜索 UI 全在 WebView 里，需要 DOM 收得到键事件。
-        DispatchQueue.main.async { [weak self] in
-            guard let self = self, let window = self.view.window else { return }
-            window.makeFirstResponder(self.webView)
-        }
-    }
-
     func preparePreviewOfFile(at url: URL, completionHandler handler: @escaping (Error?) -> Void) {
         _ = self.view  // force loadView() if Quick Look hasn't requested the view yet
 
